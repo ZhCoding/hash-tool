@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLAKE2s Hash Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/blakejs@1.2.1/dist/blake2s.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #444;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .algo-info {
+            background: #f5f5f5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+        .algo-info code {
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .hash-output {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 24px;
+            color: #333;
+            word-break: break-all;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        .copy-btn {
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            width: auto;
+        }
+        .copy-btn:hover {
+            background: #5a6fd6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>BLAKE2s Hash Calculator</h1>
+        <p class="subtitle">输入任意字符串，生成 16 位十六进制 hash</p>
+
+        <div class="algo-info">
+            <strong>算法:</strong> <code>BLAKE2s</code> (digest_size=8, 64位输出)
+        </div>
+
+        <div class="input-group">
+            <label for="inputText">输入字符串:</label>
+            <input type="text" id="inputText" placeholder="输入任意字符串..." autofocus>
+        </div>
+
+        <button onclick="calculateHash()">计算 Hash</button>
+
+        <div class="result" id="result">
+            <div class="result-label">结果:</div>
+            <div class="hash-output" id="hashOutput"></div>
+            <button class="copy-btn" onclick="copyHash()">复制</button>
+        </div>
+    </div>
+
+    <script>
+        // BLAKE2s hash calculation (digest_size=8, output=16 hex chars)
+        function calculateHash() {
+            const inputText = document.getElementById('inputText').value;
+
+            if (!inputText) {
+                alert('请输入字符串');
+                return;
+            }
+
+            // Convert string to Uint8Array
+            const encoder = new TextEncoder();
+            const data = encoder.encode(inputText);
+
+            // BLAKE2s with digest_size=8 (64 bits, 16 hex chars)
+            const hash = blake2s(data, 8);
+
+            // Convert to hex string
+            const hexHash = Array.from(hash)
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+
+            // Display result
+            document.getElementById('hashOutput').textContent = hexHash;
+            document.getElementById('result').classList.add('show');
+        }
+
+        function copyHash() {
+            const hash = document.getElementById('hashOutput').textContent;
+            navigator.clipboard.writeText(hash).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const originalText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 1500);
+            });
+        }
+
+        // Auto-calculate on Enter key
+        document.getElementById('inputText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateHash();
+            }
+        });
+    </script>
+</body>
+</html>
