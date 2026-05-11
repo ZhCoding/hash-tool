@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLAKE2s Hash Calculator</title>
-    <script src="https://cdn.jsdelivr.net/npm/blakejs@1.2.1/dist/blake2s.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/blakejs@1.2.1/blake2s.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -171,7 +171,8 @@
             const data = encoder.encode(inputText);
 
             // BLAKE2s with digest_size=8 (64 bits, 16 hex chars)
-            const hash = blake2s(data, 8);
+            // Signature: blake2s(input, key, outLen)
+            const hash = blake2s(data, null, 8);
 
             // Convert to hex string
             const hexHash = Array.from(hash)
