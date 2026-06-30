@@ -288,11 +288,6 @@
         function calculateHash() {
             const inputText = document.getElementById('inputText').value;
 
-            if (!inputText) {
-                alert('请输入字符串');
-                return;
-            }
-
             // Convert string to Uint8Array
             const encoder = new TextEncoder();
             const data = encoder.encode(inputText);
